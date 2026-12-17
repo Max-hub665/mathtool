@@ -1,113 +1,85 @@
 import math
 
 MAX_COUNT = 20
-MAX_ABS = 10000
+MAX_ABS = 10_000
 
-def validate(values):
-    """Проверить количество и значения чисел"""
-    if len(values) == 0:
-        raise ValueError("последовательность пуста")
-    if len(values) > MAX_COUNT:
-        raise ValueError("чисел больше 20")
-    for value in values:
-        if not math.isfinite(value):
-            raise ValueError("число не является конечным")
-        if abs(value) > MAX_ABS:
-            raise ValueError("число вне допустимого диапазона")
 
-def count(values):
-    """Вернуть количество чисел"""
-    return len(values)
+def count(numbers):
+    return len(numbers)
 
-def total(values):
-    """Вернуть сумму чисел"""
+
+def total(numbers):
     result = 0
-    for value in values:
-        result += value
+    for number in numbers:
+        result += number
     return result
 
-def mean(values):
-    """Найти среднее арифметическое"""
-    return total(values) / len(values)
 
-def square_total(values):
-    """Сложить квадраты чисел"""
+def average(numbers):
+    return total(numbers) / len(numbers)
+
+
+def square_sum(numbers):
     result = 0
-    for value in values:
-        result += value ** 2
+    for number in numbers:
+        result += number ** 2
     return result
 
-def rms(values):
-    """Найти среднее квадратическое"""
-    return math.sqrt(square_total(values) / len(values))
 
-def deviation_total(values):
-    """Сложить квадраты отклонений от среднего"""
-    # Среднее считаем до суммы квадратов отклонений.
-    average = mean(values)
+def square_mean(numbers):
+    return math.sqrt(square_sum(numbers) / len(numbers))
+
+
+def deviation_sum(numbers):
+    mean = average(numbers)
     result = 0
-    for value in values:
-        result += (value - average) ** 2
+    for number in numbers:
+        result += (number - mean) ** 2
     return result
 
-def variance(values):
-    """Найти дисперсию с делением на N"""
-    return deviation_total(values) / len(values)
 
-def sigma(values):
-    """Найти корень из дисперсии."""
-    return math.sqrt(variance(values))
+def variance(numbers):
+    return deviation_sum(numbers) / len(numbers)
 
-def sample_sigma(values):
-    """Найти отклонение по N-1, для одного числа вернуть None"""
-    if len(values) < 2:
+
+def rms_deviation(numbers):
+    return math.sqrt(variance(numbers))
+
+
+def sample_deviation(numbers):
+    if len(numbers) == 1:
         return None
-    return math.sqrt(deviation_total(values) / (len(values) - 1))
+    return math.sqrt(deviation_sum(numbers) / (len(numbers) - 1))
 
-def minimum(values):
-    """Найти наименьшее число"""
-    result = values[0]
-    for value in values:
-        if value < result:
-            result = value
-    return result
 
-def maximum(values):
-    """Найти наибольшее число"""
-    result = values[0]
-    for value in values:
-        if value > result:
-            result = value
-    return result
+def positive_count(numbers):
+    count = 0
+    for number in numbers:
+        if number > 0:
+            count += 1
+    return count
 
-def positive_count(values):
-    """Посчитать числа больше нуля"""
-    result = 0
-    for value in values:
-        if value > 0:
-            result += 1
-    return result
 
-def negative_count(values):
-    """Посчитать числа меньше нуля"""
-    result = 0
-    for value in values:
-        if value < 0:
-            result += 1
-    return result
+def negative_count(numbers):
+    count = 0
+    for number in numbers:
+        if number < 0:
+            count += 1
+    return count
 
-# Подпись показателя, его функция и формат вывода.
-REPORT = [
+
+# У каждой строки есть подпись, функция и формат числа.
+INDICATORS = [
     ("Количество", count, "d"),
     ("Сумма", total, ".3f"),
-    ("Ср. арифм.", mean, ".3f"),
-    ("Сумма кв.", square_total, ".3f"),
-    ("Ср. кв.", rms, ".3f"),
+    ("Ср. арифм.", average, ".3f"),
+    ("Сумма кв.", square_sum, ".3f"),
+    ("Ср. кв.", square_mean, ".3f"),
     ("Дисперсия", variance, ".3f"),
-    ("СКО", sigma, ".3f"),
-    ("Станд. откл.", sample_sigma, ".3f"),
-    ("Наименьшее", minimum, ".3f"),
-    ("Наибольшее", maximum, ".3f"),
+    ("СКО", rms_deviation, ".3f"),
+    ("Станд. откл.", sample_deviation, ".3f"),
+    ("Наименьшее", min, ".3f"),
+    ("Наибольшее", max, ".3f"),
     ("Положительных", positive_count, "d"),
     ("Отрицательных", negative_count, "d"),
 ]
